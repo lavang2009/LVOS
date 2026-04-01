@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LVOS Pro Max 5.1 - Ultimate Fixed</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            --p: #007aff; --bg: #f2f2f7; --txt: #000; --mut: #8e8e93; --s: #fff; --h: #e5e5ea;
+            --gb: rgba(255, 255, 255, 0.7); --gbr: rgba(255, 255, 255, 0.4); --db: rgba(255, 255, 255, 0.6);
+            --wp: url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=800');
+        }
+
+        .dark {
+            --bg: #000; --txt: #fff; --mut: #aeaeb2; --s: #1c1c1e; --h: #2c2c2e;
+            --gb: rgba(30, 30, 30, 0.65); --gbr: rgba(255, 255, 255, 0.15); --db: rgba(20, 20, 20, 0.65);
+        }
+        
+        * { margin:0; padding:0; box-sizing:border-box; font-family: -apple-system, 'SF Pro Display', sans-serif; user-select: none; outline: none; -webkit-tap-highlight-color: transparent; }
+        body { overflow: hidden; height: 100vh; background: #09090b; display: flex; align-items: center; justify-content: center; perspective: 1800px; color: var(--txt); transition: background 0.5s; }
+        
+        /* 3D Phone Frame */
+        #phone-container { transform-style: preserve-3d; transition: transform 0.1s ease-out; }
+        #phone { 
+            width: 390px; height: 844px; max-width: 100vw; max-height: 100vh; background: #000; border-radius: 55px; 
+            box-shadow: 0 0 0 12px #111, 0 0 0 14px #333, 0 50px 100px rgba(0,0,0,0.8); 
+            position: relative; z-index: 1; overflow: hidden; transform-style: preserve-3d;
+        }
+        @media (max-width: 450px) { #phone { border-radius: 0; } #phone-container { transform: none !important; } }
+        
+        /* Screens */
+        #os, #lock, #login { width: 100%; height: 100%; background: var(--wp) center/cover; position: absolute; top:0; left:0; overflow: hidden; transform-style: preserve-3d; }
+        #os { display: none; }
+        #lock { z-index: 8000; display: flex; flex-direction: column; align-items: center; transition: transform 0.6s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.5s; }
+        #lock::before { content:''; position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.25); backdrop-filter:blur(15px); z-index:-1; }
+        #login { z-index: 9000; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; background-image: radial-gradient(circle at 50% -20%, #1e3a8a, #000); }
+
+        /* Widgets */
+        #widget-area { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px; padding: 0 5px; }
+        .widget { background: var(--gb); backdrop-filter: blur(25px); border-radius: 22px; padding: 15px; border: 1px solid var(--gbr); box-shadow: 0 8px 20px rgba(0,0,0,0.1); display: flex; flex-direction: column; justify-content: space-between; min-height: 150px; transition: transform 0.3s; }
+        .widget:active { transform: scale(0.95); }
+
+        /* Status Bar */
+        #bar { height: 48px; display: flex; align-items: center; padding: 0 24px; font-size: 14px; font-weight: 600; color: #fff; position: relative; z-index: 1000; pointer-events: none; }
+        #island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 120px; height: 32px; background: #000; border-radius: 20px; z-index: 1001; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; transition: 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); box-shadow: 0 10px 20px rgba(0,0,0,0.5); pointer-events: auto; cursor: pointer; }
+        
+        #home { position: absolute; top: 48px; left: 0; right: 0; bottom: 100px; padding: 20px; overflow-y: auto; scrollbar-width: none; }
+        .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px 14px; transform-style: preserve-3d; }
+        .app { display: flex; flex-direction: column; align-items: center; cursor: pointer; transition: transform 0.2s; transform-style: preserve-3d; } 
+        .app:active { transform: scale(0.88); }
+        .icn { width: 62px; height: 62px; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 34px; margin-bottom: 6px; box-shadow: 0 10px 20px rgba(0,0,0,0.25), inset 0 2px 5px rgba(255,255,255,0.4); border: 1px solid rgba(255,255,255,0.15); pointer-events: none; background-size:cover; transition: 0.3s; transform: translateZ(10px); }
+        .nm { font-size: 11px; font-weight: 600; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.8); white-space: nowrap; transform: translateZ(5px); text-align: center; width: 100%; overflow: hidden; }
+        #dock { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--db); backdrop-filter: blur(40px); border-radius: 32px; padding: 12px 14px; display: flex; gap: 14px; z-index: 999; box-shadow: 0 20px 40px rgba(0,0,0,0.4); border: 1px solid var(--gbr); }
+        
+        /* App Windows */
+        .win { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--s); z-index: 2000; display: none; flex-direction: column; animation: appEnter 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; transform-origin: center center; }
+        @keyframes appEnter { 0% { transform: scale(0.4) translateZ(-500px); opacity: 0; border-radius: 60px; filter: blur(10px); } 100% { transform: scale(1) translateZ(0); opacity: 1; border-radius: 0; filter: blur(0); } }
+        @keyframes appExit { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(0.5) translateY(100vh); opacity: 0; } }
+        
+        .wh { height: 54px; background: var(--gb); backdrop-filter: blur(35px); display: flex; align-items: center; padding: 0 20px; font-weight: 600; font-size: 18px; border-bottom: 1px solid var(--gbr); z-index: 10; color: var(--txt); }
+        .wb { flex: 1; overflow-y: auto; background: var(--bg); color: var(--txt); position: relative; }
+        
+        /* Navigation Bar - Home Indicator */
+        #home-bar-container { position: absolute; bottom: 0; left: 0; width: 100%; height: 25px; z-index: 10000; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        #home-bar { width: 135px; height: 5px; background: #fff; border-radius: 10px; mix-blend-mode: difference; transition: transform 0.2s; }
+        #home-bar-container:active #home-bar { transform: scaleX(0.8); opacity: 0.6; }
+
+        /* Reusable UI Elements */
+        .li { background: var(--s); padding: 16px; border-radius: 20px; margin-bottom: 12px; display: flex; align-items: center; gap: 16px; color: var(--txt); box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .btn { padding: 14px 24px; border-radius: 16px; background: var(--p); color: #fff; font-weight: 600; cursor: pointer; border: none; transition: 0.2s; box-shadow: 0 8px 15px rgba(0,122,255,0.3); }
+        .inp { width: 100%; padding: 15px; border-radius: 14px; border: 1px solid var(--gbr); background: var(--h); color: var(--txt); font-size: 16px; outline: none; }
+        .tres { font-size:40px; font-weight:bold; margin:30px 0; color:var(--p); min-height:50px; text-align: center; }
+        .tool { padding:20px; height:100%; display:flex; flex-direction:column; align-items:center; background:var(--bg); }
+
+        /* Multitasking */
+        #mt { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(30px); display: none; align-items: center; z-index: 9500; perspective: 1000px; }
+        .t-cards { display: flex; gap: 20px; padding: 0 50px; overflow-x: auto; width: 100%; align-items: center; }
+        .t-card { width: 250px; height: 460px; background: var(--s); border-radius: 35px; flex-shrink: 0; box-shadow: -20px 20px 50px rgba(0,0,0,0.5); cursor: pointer; border: 1px solid var(--gbr); transform: rotateY(-20deg); transition: 0.4s; }
+        .t-card:hover { transform: rotateY(0) scale(1.05); z-index: 10; }
+
+        #cc { position: absolute; top: -100%; left: 0; width: 100%; padding: 40px 20px 20px; border-bottom-left-radius: 45px; border-bottom-right-radius: 45px; background: var(--gb); backdrop-filter: blur(40px); transition: top 0.5s cubic-bezier(0.32, 0.72, 0, 1); z-index: 9000; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+        ::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body>
+    <div id="phone-container">
+        <div id="phone">
+            <!-- 1. LOGIN SCREEN -->
+            <div id="login">
+                <h1 style="font-size:55px; font-weight:800; margin-bottom:10px; background: linear-gradient(to right, #00c6ff, #0072ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">LVOS</h1>
+                <p style="opacity:0.8; margin-bottom:40px; letter-spacing:3px; font-weight: 300;">ULTIMATE 5.1</p>
+                <div class="glass" style="width: 320px; padding: 40px 25px; border-radius: 35px; text-align: center; border: 1px solid rgba(255,255,255,0.2); box-shadow: 0 20px 50px rgba(0,0,0,0.4);">
+                    <input id="un" type="text" class="inp" style="margin-bottom:15px; background:rgba(255,255,255,0.1); color:#fff; border:none;" placeholder="Tài khoản" value="admin">
+                    <input id="pw" type="password" class="inp" style="margin-bottom:20px; background:rgba(255,255,255,0.1); color:#fff; border:none;" placeholder="Mật khẩu" value="123">
+                    <button onclick="OS.boot()" class="btn" style="width: 100%; font-size:16px; border-radius: 20px;">Đăng Nhập Máy</button>
+                </div>
+            </div>
+
+            <!-- 2. LOCK SCREEN -->
+            <div id="lock">
+                <div style="font-size:95px; font-weight:200; color:#fff; margin-top:80px; text-shadow: 0 4px 15px rgba(0,0,0,0.3);" id="l-time">00:00</div>
+                <div style="font-size:24px; font-weight:500; color:#fff; margin-top:-10px;" id="l-date">Hôm nay</div>
+                <div style="position:absolute; bottom:50px; color:#fff; font-size:15px; font-weight:600; animation: bounce 2s infinite;">Vuốt lên để mở khóa</div>
+            </div>
+            
+            <!-- 3. MAIN OS -->
+            <div id="os">
+                <div id="bar" onclick="document.getElementById('cc').style.top='0'">
+                    <div style="flex:1;" id="s-time">00:00</div>
+                    <div id="island" onclick="event.stopPropagation(); OS.isld('LVOS Spotlight', '#34c759')"><span id="di-t">LVOS 5.1</span></div>
+                    <div style="flex:1; text-align:right;">5G 100% 🔋</div>
+                </div>
+                
+                <div id="home">
+                    <!-- WIDGET AREA -->
+                    <div id="widget-area">
+                        <div class="widget">
+                            <div style="font-weight:700; color:var(--p); font-size:12px;">Đồng Hồ</div>
+                            <div id="wid-clock" style="font-size:32px; font-weight:700;">00:00</div>
+                            <div style="font-size:12px; color:var(--mut);">Gia Nghĩa, VN</div>
+                        </div>
+                        <div class="widget">
+                            <div style="font-weight:700; color:#ff9500; font-size:12px;">Thời Tiết</div>
+                            <div id="wid-temp" style="font-size:32px; font-weight:700;">--°C</div>
+                            <div id="wid-desc" style="font-size:12px; color:var(--mut);">Cập nhật thực...</div>
+                        </div>
+                    </div>
+                    <div id="grid" class="grid"></div>
+                </div>
+
+                <div id="dock"></div>
+                
+                <!-- CONTROL CENTER -->
+                <div id="cc">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:25px; color:var(--txt);">
+                        <h3 style="font-size:22px;">Control Center</h3><span onclick="document.getElementById('cc').style.top='-100%'" style="font-size:26px; cursor:pointer;">✕</span>
+                    </div>
+                    <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:16px;">
+                        <div onclick="window.tglDark()" class="btn" style="background:var(--h); border-radius:22px; padding:20px 8px; text-align:center; font-size:12px; color:var(--txt); box-shadow:none;">🌙<br>Giao diện</div>
+                        <div class="btn" style="border-radius:22px; padding:20px 8px; text-align:center; font-size:12px;">📶<br>Wi-Fi</div>
+                        <div class="btn" style="border-radius:22px; padding:20px 8px; text-align:center; font-size:12px;">🔵<br>Blue..</div>
+                        <div class="btn" style="background:var(--h); border-radius:22px; padding:20px 8px; text-align:center; font-size:12px; color:var(--txt);">✈️<br>AirPlane</div>
+                    </div>
+                </div>
+                
+                <div id="mt" onclick="this.style.display='none'"><div id="t-cards" class="t-cards"></div></div>
+                <div id="apps"></div>
+                
+                <!-- Home Bar Container (Fixed Navigation) -->
+                <div id="home-bar-container" onclick="OS.goHome()" oncontextmenu="OS.shMT(); return false;">
+                    <div id="home-bar"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // ==================== APP FACTORIES (DEFINED AT TOP LEVEL) ====================
+        function fSim(t, d) { return (c) => c.innerHTML = `<div style="padding:20px;height:100%;background:var(--bg);color:var(--txt);"><h2 style="margin-bottom:20px;font-weight:700;">${t}</h2><div style="line-height:1.6;font-size:16px;">${d}</div></div>`; }
+        function fWeb(u) { return (c) => c.innerHTML = `<div style="height:100%; background:#fff; position:relative;"><iframe src="${u}" style="width:100%;height:100%;border:none;" sandbox="allow-scripts allow-same-origin allow-popups allow-forms"></iframe><div style="position:absolute; bottom:0; width:100%; background:rgba(0,0,0,0.05); height:2px;"></div></div>`; }
+        function fTool(idKey, t, i, act, ip='') { return (c) => c.innerHTML = `<div class="tool"><div style="font-size:75px;margin:30px 0;">${i}</div><h2 style="font-weight:700;margin-bottom:15px">${t}</h2>${ip}<div class="tres" id="res-${idKey}">-</div><button onclick="${act}" class="btn" style="width:90%;padding:18px;font-size:18px;border-radius:20px;">Thực hiện</button></div>`; }
+        function fApi(idKey, t, i, urlTpl, processFn) {
+            return (c) => {
+                c.innerHTML = `<div class="tool"><div style="font-size:60px;margin:20px 0">${i}</div><h2>${t}</h2><input id="api-in-${idKey}" class="inp" placeholder="Nhập dữ liệu..." style="margin:25px 0;width:90%;"><button onclick="fRun_${idKey}()" class="btn" style="width:90%">Tra cứu API</button><div class="tres" id="api-res-${idKey}" style="font-size:16px;font-weight:normal;text-align:left;margin-top:30px;width:90%;overflow-y:auto;max-height:300px;line-height:1.5;color:var(--txt)">Kết quả hiển thị ở đây...</div></div>`;
+                window[`fRun_${idKey}`] = () => {
+                    const v = document.getElementById(`api-in-${idKey}`).value.trim(); const resEl = document.getElementById(`api-res-${idKey}`);
+                    resEl.innerHTML = "Đang tải dữ liệu thực tế...";
+                    fetch(urlTpl.replace('{v}', encodeURIComponent(v))).then(r=>r.json()).then(d=> resEl.innerHTML=processFn(d)).catch(e=> resEl.innerHTML="Lỗi nạp dữ liệu. Vui lòng thử lại!");
+                };
+            };
+        }
+        function fCRUD(k, t, ph, i) {
+            return (c) => {
+                const rd = () => { const l=document.getElementById(`l-${k}`); if(l) l.innerHTML=OS.getDB(k, []).map(x=>`<div class="crud-item"><b style="color:var(--p);font-size:14px">${i} Bạn:</b><div style="margin-top:8px">${x}</div></div>`).reverse().join(''); };
+                c.innerHTML = `<div style="padding:15px;height:100%;background:var(--bg);display:flex;flex-direction:column;"><h2 style="margin-bottom:20px;font-weight:700;">${t}</h2><div class="f" style="gap:10px;margin-bottom:20px"><input id="i-${k}" class="inp" placeholder="${ph}" style="margin:0;"><button id="b-${k}" class="btn">Lưu</button></div><div id="l-${k}" style="flex:1;overflow-y:auto"></div></div>`;
+                document.getElementById(`b-${k}`).onclick = () => { const v=document.getElementById(`i-${k}`).value.trim(); if(v){ let arr=OS.getDB(k, []); arr.push(v); OS.setDB(k, arr); rd(); document.getElementById(`i-${k}`).value=''; } };
+                setTimeout(rd, 50);
+            };
+        }
+
+        // ==================== OS KERNEL ====================
+        const OS = {
+            db: { u: 'admin', dk: true, bg: 0, a: [], dt: {} },
+            bgs: ['url("https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=800")', 'linear-gradient(135deg, #1f4037, #99f2c8)', 'linear-gradient(135deg, #0f2027, #2c5364)', 'linear-gradient(135deg, #f857a6, #ff5858)'],
+            curA: null, openA: [], hk: {}, apps: {},
+
+            boot() {
+                const sd = localStorage.getItem('lvos_ultimate_v5_1');
+                if(sd) this.db = JSON.parse(sd); else this.db.a = Object.keys(this.apps); 
+                
+                document.documentElement.classList.toggle('dark', this.db.dk);
+                document.getElementById('os').style.setProperty('--wp', this.bgs[this.db.bg]);
+                document.getElementById('lock').style.setProperty('--wp', this.bgs[this.db.bg]);
+                document.getElementById('login').style.display = 'none';
+                document.getElementById('os').style.display = 'block';
+                
+                document.addEventListener('mousemove', e => {
+                    if(window.innerWidth < 500) return;
+                    const x = (window.innerWidth / 2 - e.pageX) / 45;
+                    const y = (window.innerHeight / 2 - e.pageY) / 45;
+                    document.getElementById('phone-container').style.transform = `rotateX(${y}deg) rotateY(${-x}deg)`;
+                });
+
+                const lk = document.getElementById('lock'); let sy = 0;
+                lk.onmousedown = e => sy = e.clientY; lk.ontouchstart = e => sy = e.touches[0].clientY;
+                const up = e => { let ey = e.clientY || (e.changedTouches?e.changedTouches[0].clientY:0); if(sy-ey>100) { lk.style.transform='translateY(-100%)'; lk.style.opacity='0'; setTimeout(()=>lk.style.display='none',500); } };
+                lk.onmouseup = up; lk.ontouchend = up;
+
+                this.renderDesktop();
+                setInterval(()=>this.updT(), 1000); this.updT();
+                this.updateWeather();
+            },
+
+            save() { localStorage.setItem('lvos_ultimate_v5_1', JSON.stringify(this.db)); },
+            updT() {
+                const d = new Date(), h = d.getHours().toString().padStart(2,'0'), m = d.getMinutes().toString().padStart(2,'0');
+                document.getElementById('s-time').innerText = `${h}:${m}`; 
+                document.getElementById('l-time').innerText = `${h}:${m}`;
+                document.getElementById('wid-clock').innerText = `${h}:${m}`;
+                const dys = ['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+                document.getElementById('l-date').innerText = `${dys[d.getDay()]}, Ngày ${d.getDate()} Tháng ${d.getMonth()+1}`;
+            },
+            updateWeather() {
+                fetch('https://api.open-meteo.com/v1/forecast?latitude=11.99&longitude=107.69&current_weather=true').then(r=>r.json()).then(d=>{ 
+                    document.getElementById('wid-temp').innerText=d.current_weather.temperature+'°C'; 
+                    document.getElementById('wid-desc').innerText='Trời quang đãng';
+                }).catch(()=> document.getElementById('wid-temp').innerText='28°C');
+            },
+            isld(t, c='#00ffaa') {
+                const e = document.getElementById('island'); e.style.background = '#000';
+                e.innerHTML = `<span style="color:#00ffaa;margin-right:6px">◉</span> ${t}`;
+                e.style.transform = 'translateX(-50%) scale(1.1)'; setTimeout(() => e.style.transform='translateX(-50%) scale(1)', 250);
+            },
+
+            renderDesktop() {
+                const g = document.getElementById('grid'), d = document.getElementById('dock'); g.innerHTML=''; d.innerHTML='';
+                this.db.a.forEach(id => {
+                    const a = this.apps[id]; if(!a) return;
+                    const ic = `<div class="icn" style="background:${a.c};color:${a.t||'#fff'}">${a.i}</div>`;
+                    if(a.dk) d.innerHTML += `<div class="app" onclick="OS.opA('${id}')" style="margin:0">${ic}</div>`;
+                    else {
+                        const e = document.createElement('div'); e.className='app'; e.innerHTML=`${ic}<div class="nm">${a.n}</div>`;
+                        e.onclick=()=>this.opA(id); e.draggable=true;
+                        e.ondragstart=()=>{ window.dg=id; e.style.opacity='0.5'; }; e.ondragend=()=>e.style.opacity='1';
+                        e.ondragover=ev=>ev.preventDefault();
+                        e.ondrop=ev=>{ ev.preventDefault(); if(window.dg && window.dg!==id){ let f=this.db.a.indexOf(window.dg), t=this.db.a.indexOf(id); this.db.a.splice(f,1); this.db.a.splice(t,0,window.dg); this.save(); this.renderDesktop(); } };
+                        g.appendChild(e);
+                    }
+                });
+            },
+
+            opA(id) {
+                document.getElementById('cc').style.top='-100%';
+                if(this.curA===id) return; if(this.curA) this.klA(this.curA);
+                this.curA = id; 
+                if(!this.openA.includes(id)) this.openA.unshift(id); else this.openA=[id, ...this.openA.filter(x=>x!==id)];
+                const c = document.getElementById('apps'); const w = document.createElement('div'); w.className='win'; w.id=`w-${id}`; w.style.display='flex';
+                let h = `<div class="wh"><span onclick="OS.goHome()" style="font-size:28px;margin-right:15px;cursor:pointer">←</span><span style="flex:1">${this.apps[id].n}</span><span onclick="OS.shMT()" style="font-size:24px;cursor:pointer">□</span></div>`;
+                if(['youtube','camera','tiktok','facebook','maps'].includes(id)) h='';
+                w.innerHTML = `${h}<div class="wb" id="c-${id}" style="padding:${h===''?0:0}px"></div>`;
+                c.appendChild(w); this.apps[id].r(document.getElementById(`c-${id}`)); this.isld(this.apps[id].n, this.apps[id].c);
+            },
+            klA(id) {
+                if(this.apps[id].cl) this.apps[id].cl();
+                const w = document.getElementById(`w-${id}`); if(w){ w.style.animation='appExit 0.3s forwards'; setTimeout(()=>w.remove(), 300); }
+            },
+            goHome() { if(!this.curA) return; this.klA(this.curA); this.curA=null; this.isld('LVOS 5.1'); },
+            shMT() {
+                if(this.curA) { this.klA(this.curA); this.curA=null; }
+                const mt=document.getElementById('mt'), tc=document.getElementById('t-cards');
+                tc.innerHTML = this.openA.map(id => `<div class="t-card" onclick="event.stopPropagation();document.getElementById('mt').style.display='none';OS.opA('${id}')"><div style="height:60px;background:${this.apps[id].c};display:flex;align-items:center;padding:0 20px;color:#fff;font-weight:bold;font-size:18px;">${this.apps[id].i} ${this.apps[id].n}</div><div style="height:calc(100% - 60px);display:flex;align-items:center;justify-content:center;font-size:100px;opacity:0.1">${this.apps[id].i}</div></div>`).join('');
+                mt.style.display='flex';
+            },
+            getDB(k, def) { if(!this.db.dt[k]) this.db.dt[k] = def; return this.db.dt[k]; },
+            setDB(k, v) { this.db.dt[k] = v; this.save(); }
+        };
+
+        // --- APP REGISTRY (DEFINED AFTER FACTORIES) ---
+        OS.apps = {
+            settings: { n: 'Cài đặt', i: '⚙️', c: '#8e8e93', dk: true, r: (c) => c.innerHTML = `<div style="padding:20px"><div class="li" style="background:var(--p);color:#fff"><div style="font-size:30px">👤</div><div><b>${OS.db.u}</b><br>Admin Account</div></div><div class="li" onclick="window.tglDark()">🌙 Chế độ Tối / Sáng</div><div class="li" onclick="window.chgBg()">🖼️ Đổi Hình nền</div><button onclick="location.reload()" class="btn" style="width:100%;background:#ff3b30;margin-top:20px;border-radius:18px;">Khóa máy</button></div>` },
+            store: { n: 'App Store', i: '🛒', c: '#00bcd4', dk: false, r: (c) => { 
+                c.innerHTML = `<div style="padding:20px;background:var(--bg);min-height:100%"><h2 style="margin-bottom:20px;font-weight:700;font-size:28px;">Kho Ứng Dụng</h2><div style="margin-top:15px">${Object.keys(OS.apps).map(id => { if(id==='store')return''; const inst=OS.db.a.includes(id); return `<div class="li"><div style="font-size:32px;background:${OS.apps[id].c};border-radius:14px;width:60px;height:60px;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 4px 10px rgba(0,0,0,0.1);">${OS.apps[id].i}</div><div style="flex:1;margin-left:10px;"><b>${OS.apps[id].n}</b><br><span style="font-size:13px;color:var(--mut)">Real WebOS App</span></div><button onclick="window.tA('${id}')" class="btn" style="padding:8px 16px;border-radius:20px;background:${inst?'var(--h)':'var(--p)'};color:${inst?'var(--p)':'#fff'};font-size:14px;">${inst?'GỠ':'CÀI'}</button></div>` }).join('')}</div></div>`;
+                window.tA = (id) => { if(OS.db.a.includes(id)) OS.db.a=OS.db.a.filter(x=>x!==id); else OS.db.a.push(id); OS.save(); OS.renderDesktop(); OS.apps.store.r(document.getElementById('c-store')); };
+            }},
+            safari: { n: 'Safari', i: '🧭', c: '#fff', t: '#000', dk: true, r: (c) => c.innerHTML = `<div class="f ac" style="gap:12px;padding:12px 16px;background:var(--s);border-bottom:1px solid var(--gbr);"><input id="bw-u" value="https://bing.com" class="inp" style="padding:10px 16px;margin:0;border-radius:12px;flex:1;font-size:15px;"><button onclick="document.getElementById('bw-f').src=document.getElementById('bw-u').value" class="btn" style="padding:10px 20px;border-radius:12px;">Go</button></div><iframe id="bw-f" src="https://bing.com" style="width:100%;height:calc(100% - 65px);border:none;background:#fff"></iframe>` },
+            calc: { n: 'Máy tính', i: '🧮', c: '#ff9f0a', dk: false, r: (c) => {
+                c.innerHTML = `<div class="fc" style="height:100%;background:var(--bg)"><div id="c-r" style="padding:30px 20px;font-size:55px;text-align:right;min-height:120px;display:flex;align-items:flex-end;justify-content:flex-end;background:var(--h);word-break:break-all;color:var(--txt)">0</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:20px;flex:1">${['C','/','*','-','7','8','9','+','4','5','6','=','1','2','3','0','.'].map(x=>`<button onclick="cCal('${x}')" class="btn" style="background:${['/','*','-','+','='].includes(x)?'#ff9f0a':x==='C'?'#a5a5a5':'var(--s)'};color:${x==='C'?'#000':['/','*','-','+','='].includes(x)?'#fff':'var(--txt)'};font-size:24px;border-radius:50%">${x}</button>`).join('')}</div></div>`;
+                let ex=''; window.cCal=v=>{ const e=document.getElementById('c-r'); if(v==='C')ex=''; else if(v==='='){try{ex=String(eval(ex))}catch(err){ex='Lỗi'}} else ex+=v; e.innerText=ex||'0'; };
+            }},
+            camera: { n: 'Camera', i: '📷', c: '#1c1c1e', dk: false, cl:()=> {if(OS.hk['cam'])OS.hk['cam'].getTracks().forEach(t=>t.stop())}, r: (c) => {
+                c.innerHTML = `<div class="fc" style="height:100%;background:#000"><div style="padding:30px 20px;z-index:10;display:flex;justify-content:space-between;align-items:center;"><span onclick="OS.goHome()" style="color:#fff;font-size:28px;cursor:pointer;font-weight:300;">←</span><span style="color:#ffcc00;font-size:24px;">📸</span></div><video id="cam-v" autoplay playsinline style="flex:1;width:100%;object-fit:cover;background:#111;"></video><canvas id="cam-c" style="display:none"></canvas><div style="height:140px;display:flex;align-items:center;justify-content:center;background:#000;"><div onclick="snapCam()" style="width:75px;height:75px;border-radius:50%;background:#fff;border:6px solid #444;cursor:pointer;transition:0.2s;"></div></div></div>`;
+                navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(s=>{const v=document.getElementById('cam-v');v.srcObject=s;OS.hk['cam']=s; window.snapCam=()=>{const cv=document.getElementById('cam-c');cv.width=v.videoWidth;cv.height=v.videoHeight;cv.getContext('2d').drawImage(v,0,0);let pt=OS.getDB('pt',[]); pt.push(cv.toDataURL('image/jpeg')); OS.setDB('pt',pt); OS.isld('Đã lưu ảnh!', '#ffcc00');};}).catch(e=>c.innerHTML+=`<div style="color:#ff3b30;text-align:center;position:absolute;top:50%;width:100%;padding:20px;">Lỗi Camera: ${e.message}</div>`);
+            }},
+            notes: { n: 'Ghi chú', i: '📝', c: '#ffcc00', dk: false, r: (c) => c.innerHTML = `<div style="height:100%;background:var(--s);padding:20px;display:flex;flex-direction:column;"><textarea id="n-txt" style="flex:1;background:var(--h);color:var(--txt);border:none;border-radius:20px;padding:20px;font-size:18px;resize:none" placeholder="Viết ghi chú...">${OS.getDB('note','')}</textarea><button onclick="OS.setDB('note', document.getElementById('n-txt').value); alert('Đã lưu!')" class="btn" style="background:#ffcc00;color:#000;margin-top:20px;padding:18px">Lưu Lại</button></div>` },
+            facebook: { n: 'Facebook', i: 'f', c: '#1877f2', dk: false, r: fCRUD('fb', 'Facebook Feed', 'Bạn đang nghĩ gì?', '👤') },
+            zalo: { n: 'Zalo', i: 'Z', c: '#0068ff', dk: false, r: fCRUD('zl', 'Zalo Chat', 'Nhập tin nhắn Zalo...', '💬') },
+            youtube: { n: 'YouTube', i: '▶', c: '#ff0000', dk: false, r: fWeb('https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1') },
+            tiktok: { n: 'TikTok', i: '🎵', c: '#000', t:'#00f2fe', dk: false, r: (c) => c.innerHTML = `<video src="https://www.w3schools.com/html/mov_bbb.mp4" autoplay loop muted style="width:100%;height:100%;object-fit:cover"></video>` },
+            maps: { n: 'Bản đồ', i: '🗺️', c: '#34a853', dk: false, r: fWeb('https://maps.google.com/maps?q=Gia+Nghia,+Dak+Nong&hl=vi&z=14&output=embed') },
+            snake: { n: 'Snake', i: '🐍', c: '#ff5722', dk: false, cl:()=>clearInterval(OS.hk['snk']), r: (c) => {
+                c.innerHTML = `<div class="tool" style="background:#111;color:#fff;"><div>Điểm: <span id="s-sc">0</span></div><canvas id="s-cv" width="300" height="300" style="background:#000;margin:20px 0;border-radius:10px"></canvas><div style="display:grid;grid-template-columns:repeat(3,60px);gap:10px"><div></div><button onclick="sD(0,-1)" class="btn" style="background:#333">↑</button><div></div><button onclick="sD(-1,0)" class="btn" style="background:#333">←</button><button onclick="sD(0,1)" class="btn" style="background:#333">↓</button><button onclick="sD(1,0)" class="btn" style="background:#333">→</button></div></div>`;
+                const ctx=document.getElementById('s-cv').getContext('2d'); let sn=[{x:7,y:7}], f={x:3,y:3}, dx=1, dy=0, sc=0; window.sD=(nx,ny)=>{if(dx!==-nx&&dy!==-ny){dx=nx;dy=ny;}};
+                OS.hk['snk'] = setInterval(()=>{ const h={x:sn[0].x+dx,y:sn[0].y+dy}; if(h.x<0||h.x>14||h.y<0||h.y>14||sn.some(s=>s.x===h.x&&s.y===h.y)){clearInterval(OS.hk['snk']);alert('Thua! Điểm: '+sc);return;} sn.unshift(h); if(h.x===f.x&&h.y===f.y){sc+=10;document.getElementById('s-sc').innerText=sc;f={x:Math.floor(Math.random()*15),y:Math.floor(Math.random()*15)};}else sn.pop(); ctx.fillStyle='#000';ctx.fillRect(0,0,300,300); ctx.fillStyle='#ff5722';ctx.fillRect(f.x*20,f.y*20,18,18); ctx.fillStyle='#4caf50';sn.forEach(s=>ctx.fillRect(s.x*20,s.y*20,18,18)); }, 150);
+            }},
+            clock_sw: { n: 'Bấm giờ', i: '⏱️', c: '#000', dk: false, cl:()=>clearInterval(OS.hk['sw']), r: (c) => {
+                c.innerHTML = `<div class="tool jc"><h2 style="margin-bottom:40px">Bấm giờ</h2><div id="sw-t" style="font-size:70px;font-variant-numeric:tabular-nums;margin-bottom:40px">00:00.00</div><div class="f" style="gap:20px"><button onclick="swS()" class="btn" style="background:#34c759;width:100px;height:100px;border-radius:50%">Bắt đầu</button><button onclick="swR()" class="btn" style="background:#ff3b30;width:100px;height:100px;border-radius:50%">Đặt lại</button></div></div>`;
+                let ms=0; window.swS=()=>{ if(OS.hk['sw']){clearInterval(OS.hk['sw']);OS.hk['sw']=null;return;} OS.hk['sw']=setInterval(()=>{ms+=10;const m=Math.floor(ms/60000),s=Math.floor((ms%60000)/1000),ml=Math.floor((ms%1000)/10);document.getElementById('sw-t').innerText=`${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}.${ml.toString().padStart(2,'0')}`;},10); }; window.swR=()=>{clearInterval(OS.hk['sw']);OS.hk['sw']=null;ms=0;document.getElementById('sw-t').innerText='00:00.00';};
+            }},
+            github: { n: 'GitHub', i: '🐙', c: '#24292e', dk: false, r: fWeb('https://github.com') },
+            wiki: { n: 'Wikipedia', i: 'W', c: '#fff', t:'#000', dk: false, r: fWeb('https://vi.wikipedia.org') },
+            terminal: { n: 'Terminal', i: '💻', c: '#111', dk: false, r: (c) => {
+                c.innerHTML = `<div id="t-o" style="background:#0c0c0c;color:#0f0;padding:15px;height:calc(100% - 60px);overflow-y:auto;font-family:monospace">LVOS Root v5.1<br>Gõ 'help'</div><div class="f" style="background:#1a1a1a;padding:10px"><span style="color:#0f0;margin-right:10px">~$</span><input id="t-i" style="flex:1;background:transparent;border:none;color:#0f0;outline:none;font-family:monospace"></div>`;
+                document.getElementById('t-i').onkeydown=e=>{if(e.key==='Enter'&&e.target.value){const v=e.target.value;const o=document.getElementById('t-o');o.innerHTML+=`<br><span style="color:#0a84ff">~$</span> ${v}`; if(v==='help')o.innerHTML+=`<br>clear, date, whoami`; else if(v==='clear')o.innerHTML=''; else if(v==='date')o.innerHTML+=`<br>${new Date()}`; else o.innerHTML+=`<br>Command error`; e.target.value='';o.scrollTop=o.scrollHeight;}};
+            }},
+            dict: { n: 'Từ điển', i: 'Aあ', c: '#007aff', dk: false, r: fApi('dict', 'Từ điển Anh', '📚', 'https://api.dictionaryapi.dev/api/v2/entries/en/{v}', d=>d.title?'Không tìm thấy.':'<b>'+d[0].word+'</b> ('+d[0].meanings[0].partOfSpeech+')<br><br>'+d[0].meanings[0].definitions[0].definition) },
+            bmi: { n: 'BMI', i: '⚖️', c: '#5856d6', dk: false, r: fTool('bmi', 'Tính BMI', '🧍', 'const w=document.getElementById("b-w").value, h=document.getElementById("b-h").value/100; document.getElementById("res-bmi").innerText=(w/(h*h)).toFixed(1)', '<div class="f" style="gap:10px;width:90%;margin:20px 0"><input id="b-w" class="inp" type="number" placeholder="Kg"><input id="b-h" class="inp" type="number" placeholder="Cm"></div>') },
+            random: { n: 'Random', i: '🔢', c: '#34c759', dk: false, r: fTool('rnd', 'Ngẫu nhiên', '🎰', 'document.getElementById("res-rnd").innerText=Math.floor(Math.random()*100)') },
+            aichat: { n: 'AI Chat', i: '🤖', c: '#8e24aa', dk: false, r: fCRUD('ai', 'AI Assistant', 'Hỏi tôi bất cứ điều gì...', '🤖') },
+            sms: { n: 'Tin nhắn', i: '💬', c: '#34c759', dk: true, r: fCRUD('sms', 'iMessage', 'Nhập nội dung...', '📩') },
+            photos_app: { n: 'Ảnh', i: '🖼️', c: '#fff', t:'#000', dk: false, r: (c) => c.innerHTML=`<div style="padding:15px;background:var(--s);min-height:100%"><h2>Thư viện</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px">${OS.getDB('pt',[]).map(p=>`<img src="${p}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px">`).reverse().join('')}</div></div>` },
+            news: { n: 'Tin tức', i: '📰', c: '#ff3b30', dk: false, r: fWeb('https://vnexpress.net') },
+            music_app: { n: 'Music', i: '🎧', c: '#ff2d55', dk: false, r: (c) => c.innerHTML = `<div class="tool jc"><div style="font-size:100px;margin-bottom:30px">🎧</div><h2>Apple Music</h2><audio controls style="width:100%"><source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"></audio></div>` },
+            voicememo: { n: 'Ghi âm', i: '🎙️', c: '#000', dk: false, r: fSim('Ghi âm', '<div style="text-align:center;margin-top:50px"><div style="font-size:80px;color:#ff3b30">🔴</div><h2>Sẵn sàng</h2></div>') },
+            health: { n: 'Sức khỏe', i: '❤️', c: '#fff', t:'#ff2d55', dk: false, r: fSim('Sức khỏe', '4,500 bước chân hôm nay') },
+            calendar: { n: 'Lịch', i: '📅', c: '#fff', t:'#ff3b30', dk: false, r: fSim('Lịch', 'Sự kiện: Họp LVOS v5.1 (20:00)') },
+            wallet: { n: 'Ví', i: '💳', c: '#000', dk: false, r: fSim('Apple Pay', 'Thẻ MasterCard: **** 1234') },
+            stocks: { n: 'Chứng khoán', i: '📈', c: '#000', dk: false, r: fSim('Chứng khoán', 'AAPL: $189.50 (+1.2%)') },
+            books: { n: 'Sách', i: '📙', c: '#ff9500', dk: false, r: fSim('Sách', 'Đang đọc: Clean Code') },
+            contacts: { n: 'Danh bạ', i: '👥', c: '#8e8e93', dk: false, r: fCRUD('ct', 'Danh bạ', 'Tên - Số điện thoại...', '👥') },
+            reminders: { n: 'Lời nhắc', i: '📋', c: '#fff', t:'#007aff', dk: false, r: fCRUD('rem', 'Việc cần làm', 'Nhập task...', '✅') },
+            compass_app: { n: 'La bàn', i: '🧭', c: '#000', dk: false, r: fSim('La bàn', 'Chỉ hướng Bắc: 0°') },
+            findmy: { n: 'Tìm', i: '🎯', c: '#34c759', dk: false, r: fSim('Find My', 'Thiết bị: Đang ở Gia Nghĩa') },
+            tips: { n: 'Mẹo', i: '💡', c: '#ffcc00', dk: false, r: fSim('Mẹo', 'Vuốt dưới để về Home') },
+            podcasts: { n: 'Podcast', i: '📻', c: '#8e24aa', dk: false, r: fSim('Podcasts', 'Tập mới nhất: Tech Talk') },
+            instagram: { n: 'Instagram', i: '📸', c: '#e1306c', dk: false, r: fSim('Instagram', 'Đang tải bảng tin...') },
+            spotify: { n: 'Spotify', i: '🎧', c: '#1db954', dk: false, r: fSim('Spotify', 'Playing: Lo-fi Radio') },
+            netflix: { n: 'Netflix', i: 'N', c: '#e50914', dk: false, r: fSim('Netflix', 'Phim mới: WebOS Evolution') },
+            dice: { n: 'Xúc xắc', i: '🎲', c: '#ff3b30', dk: false, r: fTool('dice', 'Tung Xúc xắc', '🎲', 'document.getElementById("res-dice").innerText = ["⚀","⚁","⚂","⚃","⚄","⚅"][Math.floor(Math.random()*6)]') },
+            coin: { n: 'Tung xu', i: '🪙', c: '#ffcc00', dk: false, r: fTool('coin', 'Tung Đồng xu', '🪙', 'document.getElementById("res-coin").innerText = Math.random()>0.5?"Ngửa 🟡":"Sấp 🟤"') },
+            colorpicker: { n: 'Bảng màu', i: '🎨', c: '#ff2d55', dk: false, r: fTool('clr', 'Lấy màu', '🌈', 'const h="#"+Math.floor(Math.random()*16777215).toString(16); document.getElementById("res-clr").innerText=h; document.getElementById("res-clr").style.color=h;') },
+            password: { n: 'Tạo Pass', i: '🔐', c: '#8e24aa', dk: false, r: fTool('pwd', 'Mật khẩu', '🔑', 'const c="ABCabc123!@#"; let p=""; for(let i=0;i<10;i++)p+=c[Math.floor(Math.random()*c.length)]; document.getElementById("res-pwd").innerText=p;') }
+        };
+
+        // ==================== SYSTEM ACTIONS ====================
+        window.onload = () => OS.boot();
+        window.tglDark = () => { OS.db.dk = !OS.db.dk; document.documentElement.classList.toggle('dark', OS.db.dk); OS.save(); if(OS.curA==='settings') OS.opA('settings'); };
+        window.chgBg = () => { OS.db.bg = (OS.db.bg+1)%OS.bgs.length; document.getElementById('os').style.setProperty('--wp', OS.bgs[OS.db.bg]); document.getElementById('lock').style.setProperty('--wp', OS.bgs[OS.db.bg]); OS.save(); };
+    </script>
+</body>
+</html>
